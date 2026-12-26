@@ -1,0 +1,10 @@
+{
+  "name": "palm-coast-game",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Palm Coast: Life & Hustle — ad-free copyright-free mobile open-world life & action game",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}

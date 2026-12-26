@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0f172a" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpolygon points='32,8 50,24 43,54 21,54 14,24' fill='%2334d399' stroke='%23ffffff' stroke-width='3'/%3E%3C/svg%3E"
+    />
+    <title>Palm Coast: Life &amp; Hustle</title>
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <canvas id="world-canvas" aria-label="Solaria Bay Open World"></canvas>
+
+      <!-- Top HUD Overlay -->
+      <header class="hud-top">
+        <div class="hud-left">
+          <div class="minimap-frame">
+            <canvas id="minimap-canvas" width="96" height="96" aria-label="City Radar"></canvas>
+            <span id="hud-district" class="district-chip">Palms Heights</span>
+          </div>
+          <div class="status-cluster">
+            <div class="status-row">
+              <span id="hud-cash" class="cash-pill">$850</span>
+              <span id="hud-time" class="time-pill">Day 1 · 09:15</span>
+            </div>
+            <div class="hp-track" aria-label="Health">
+              <div id="hud-hp-fill" class="hp-fill" style="width: 100%"></div>
+            </div>
+            <div class="status-row">
+              <span id="hud-stars" class="stars-pill" aria-label="Wanted Level">☆☆☆☆☆</span>
+              <button
+                type="button"
+                id="hud-mood-badge"
+                class="mood-btn"
+                data-tap-action="toggleNeeds"
+              >
+                Mood OK
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <span id="hud-fps" class="pill-btn hidden" aria-live="off">60 FPS</span>
+          <button type="button" id="hud-radio" class="pill-btn" data-tap-action="cycleRadio">
+            ♪ BayWave 104.5
+          </button>
+          <button
+            type="button"
+            id="btn-build-toggle"
+            class="pill-btn accent hidden"
+            data-tap-action="toggleBuild"
+          >
+            Build Mode
+          </button>
+          <button
+            type="button"
+            id="btn-phone"
+            class="phone-launch-btn"
+            data-tap-action="openPhone"
+            aria-label="Open Smartphone"
+          >
+            Phone
+          </button>
+        </div>
+      </header>
+
+      <!-- Collapsible Sims Needs Drawer -->
+      <aside id="needs-drawer" class="needs-drawer" aria-label="Sim Needs">
+        <div class="need-item"><span>Energy</span><div class="bar-track"><div id="need-fill-energy" class="bar-fill"></div></div></div>
+        <div class="need-item"><span>Hunger</span><div class="bar-track"><div id="need-fill-hunger" class="bar-fill"></div></div></div>
+        <div class="need-item"><span>Hygiene</span><div class="bar-track"><div id="need-fill-hygiene" class="bar-fill"></div></div></div>
+        <div class="need-item"><span>Fun</span><div class="bar-track"><div id="need-fill-fun" class="bar-fill"></div></div></div>
+        <div class="need-item"><span>Social</span><div class="bar-track"><div id="need-fill-social" class="bar-fill"></div></div></div>
+        <div class="need-item"><span>Comfort</span><div class="bar-track"><div id="need-fill-comfort" class="bar-fill"></div></div></div>
+      </aside>
+
+      <!-- Active Mission Banner -->
+      <div id="hud-mission" class="mission-banner hidden" role="status"></div>
+
+      <!-- Toast Notifications -->
+      <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
+
+      <!-- Build Mode Toolbar (Inside Owned Home) -->
+      <section id="build-toolbar" class="build-toolbar hidden" aria-label="Home Build Controls">
+        <button type="button" class="btn-primary" data-tap-action="buildCatalog">Catalog</button>
+        <button type="button" id="btn-build-move" class="btn-secondary" data-tap-action="buildMove">Move</button>
+        <button type="button" class="btn-secondary" data-tap-action="buildRotate">Rotate</button>
+        <button type="button" class="btn-danger" data-tap-action="buildSell">Sell</button>
+        <button type="button" class="btn-secondary" data-tap-action="toggleBuild">Done</button>
+      </section>
+
+      <!-- Bottom Multi-Touch Controls -->
+      <div class="controls-layer">
+        <div id="stick-zone" class="stick-zone" aria-label="Movement Joystick">
+          <div id="stick-base" class="stick-base">
+            <div id="stick-knob" class="stick-knob"></div>
+          </div>
+          <span class="stick-hint">Drag to Move</span>
+        </div>
+
+        <div class="right-controls">
+          <div id="foot-controls" class="action-cluster">
+            <button type="button" id="btn-weapon" class="round-btn sm" data-tap-action="cycleWeapon">
+              Fists
+            </button>
+            <button type="button" class="round-btn sm" data-hold-input="sprint">Sprint</button>
+            <button type="button" class="round-btn md danger" data-tap-action="attack">Strike</button>
+            <button type="button" id="btn-interact" class="round-btn lg primary" data-tap-action="interact">
+              Interact
+            </button>
+          </div>
+
+          <div id="car-controls" class="action-cluster hidden">
+            <button type="button" class="round-btn sm" data-tap-action="horn">Horn</button>
+            <button type="button" class="round-btn sm" data-tap-action="vehicleToggle">Exit</button>
+            <button type="button" class="round-btn md warn" data-hold-input="brake">Brake</button>
+            <button type="button" class="round-btn md accent" data-hold-input="drift">Drift</button>
+            <button type="button" id="btn-gas" class="round-btn lg primary" data-hold-input="gas">Gas</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Character Creator Dialog -->
+    <dialog id="creator-dialog" aria-labelledby="creator-title" closedby="none">
+      <form id="creator-form" class="modal-shell">
+        <h1 id="creator-title">Welcome to Solaria Bay</h1>
+        <p class="subtitle">Ad-free, offline-ready open-world life &amp; street sandbox.</p>
+
+        <label class="field-label">
+          Character Name
+          <input id="char-name" type="text" maxlength="20" value="Alex Vega" required autofocus />
+        </label>
+
+        <div class="creator-group">
+          <span class="group-label">Skin Tone</span>
+          <div id="skin-swatches" class="row-wrap"></div>
+        </div>
+
+        <div class="creator-group">
+          <span class="group-label">Hairstyle</span>
+          <div id="hair-swatches" class="row-wrap"></div>
+        </div>
+
+        <div class="creator-group">
+          <span class="group-label">Starting Outfit</span>
+          <div id="outfit-swatches" class="row-wrap"></div>
+        </div>
+
+        <div class="creator-group">
+          <span class="group-label">Life Aspiration</span>
+          <div id="aspiration-list" class="asp-grid"></div>
+        </div>
+
+        <button type="submit" class="btn-primary full">Start Life in Solaria Bay</button>
+      </form>
+    </dialog>
+
+    <!-- In-Game Smartphone OS Dialog -->
+    <dialog id="phone-dialog" aria-labelledby="phone-title" closedby="any">
+      <div class="phone-shell">
+        <header class="phone-header">
+          <h1 id="phone-title">SolariaOS Phone</h1>
+          <button type="button" id="phone-close" class="btn-secondary">Close</button>
+        </header>
+        <nav id="phone-nav" class="phone-tabs" aria-label="Phone Apps">
+          <button type="button" data-phone-tab="hustles" class="active">Hustles</button>
+          <button type="button" data-phone-tab="people">People</button>
+          <button type="button" data-phone-tab="empire">Empire</button>
+          <button type="button" data-phone-tab="skills">Skills</button>
+          <button type="button" data-phone-tab="system">Display &amp; OTA</button>
+        </nav>
+        <div id="phone-body" class="phone-body"></div>
+      </div>
+    </dialog>
+
+    <!-- NPC Social Dialog -->
+    <dialog id="npc-dialog" aria-labelledby="npc-title" closedby="any">
+      <div class="modal-shell">
+        <header class="phone-header">
+          <h1 id="npc-title">Social</h1>
+          <form method="dialog"><button class="btn-secondary">Bye</button></form>
+        </header>
+        <div id="npc-body"></div>
+      </div>
+    </dialog>
+
+    <!-- Home Build Catalog Dialog -->
+    <dialog id="build-dialog" aria-labelledby="build-title" closedby="any">
+      <div class="modal-shell">
+        <header class="phone-header">
+          <h1 id="build-title">Home Build &amp; Buy</h1>
+          <button type="button" id="build-close" class="btn-secondary">Close</button>
+        </header>
+        <span class="group-label">Flooring Style</span>
+        <div id="build-floors" class="row-wrap"></div>
+        <span class="group-label">Furniture Category</span>
+        <div id="build-tabs" class="row-wrap"></div>
+        <div id="build-list" class="stack phone-body"></div>
+      </div>
+    </dialog>
+
+    <!-- Interactive Timing Mini-Game Dialog (Vault Heist & Chef Range) -->
+    <dialog id="minigame-dialog" aria-labelledby="minigame-title" closedby="closerequest">
+      <div class="modal-shell">
+        <header class="phone-header">
+          <h1 id="minigame-title">Vault Cipher</h1>
+          <form method="dialog"><button class="btn-secondary">Abort</button></form>
+        </header>
+        <p id="minigame-hint"></p>
+        <strong id="minigame-count"></strong>
+        <div class="cipher-track">
+          <div id="minigame-zone" class="cipher-zone"></div>
+          <div id="minigame-marker" class="cipher-marker"></div>
+        </div>
+        <button type="button" id="minigame-tap" class="btn-primary full" autofocus>LOCK / TRIGGER</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

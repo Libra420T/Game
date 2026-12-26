@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Sunset Disk -->
+    <path
+        android:fillColor="#FB7185"
+        android:pathData="M54,30a20,20 0 1,0 0,40a20,20 0 1,0 0,-40z" />
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M36,46h36v4h-36z" />
+    <!-- Original Hex-Prism Jewel Emblem -->
+    <path
+        android:fillColor="#34D399"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.4"
+        android:pathData="M54,28L68,45L62,76L46,76L40,45Z" />
+    <!-- Stylized Palm Silhouette -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M30,80L35,54L39,54L36,80Z" />
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M37,54C29,48 23,51 21,55C26,54 31,55 37,54Z" />
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M37,54C33,44 39,40 44,41C41,45 39,49 37,54Z" />
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M37,54C44,47 50,51 52,55C47,54 42,55 37,54Z" />
+</vector>
